@@ -1,0 +1,3 @@
+class,precision,recall,f1,support
+NoFall,0.957961,0.977174,0.967472,7579
+Fall,0.957178,0.922471,0.939504,4192

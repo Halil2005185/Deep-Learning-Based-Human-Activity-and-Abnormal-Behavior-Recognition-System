@@ -1,0 +1,2 @@
+model,task,folds,acc_mean,acc_std,f1_mean,f1_std,fall_recall_mean,fall_recall_std,train_s_mean,pred_us_per_sample_mean
+Random Forest (features),B,5,0.98936,0.00983322,0.987986,0.0117391,0.990392,0.00318222,2.75932,9.34176

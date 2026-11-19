@@ -1,0 +1,92 @@
+  [Random Forest (raw) | task A] test subjects 1-6: acc 0.7989  macroF1 0.6992  train 27.3 s  (trees=200 | val F1 50:0.7030 100:0.6939 200:0.7101 )
+  [Random Forest (raw) | task A] test subjects 7-12: acc 0.7846  macroF1 0.7130  train 27.8 s  (trees=200 | val F1 50:0.6118 100:0.6531 200:0.6560 )
+  [Random Forest (raw) | task A] test subjects 13-18: acc 0.7482  macroF1 0.6814  train 27.4 s  (trees=200 | val F1 50:0.5796 100:0.6001 200:0.6143 )
+  [Random Forest (raw) | task A] test subjects 19-24: acc 0.6937  macroF1 0.6547  train 26.3 s  (trees=200 | val F1 50:0.7206 100:0.6935 200:0.7370 )
+  [Random Forest (raw) | task A] test subjects 25-30: acc 0.8449  macroF1 0.7159  train 37.1 s  (trees=100 | val F1 50:0.6920 100:0.7052 200:0.7004 )
+
+=== Random Forest (raw) | task A | 5 fold(s) ===
+accuracy 0.7741 +- 0.0567   macro F1 0.6928 +- 0.0253
+train time 29.20 s/fold   prediction 137.45 us/sample
+class           precision  recall     F1         support
+StandingUpFS    0.7158     0.4444     0.5484     153
+StandingUpFL    0.5907     0.5880     0.5893     216
+Walking         0.7694     0.7716     0.7705     1738
+Running         0.8938     0.9365     0.9146     1985
+GoingUpS        0.7927     0.5646     0.6595     921
+Jumping         0.9520     0.8512     0.8988     746
+GoingDownS      0.6342     0.7372     0.6818     1324
+LyingDownFS     0.4652     0.6554     0.5442     296
+SittingDown     0.7126     0.5950     0.6485     200
+confusion matrix, all folds (rows = true, cols = predicted):
+           68           54            0            2            1            0            1           22            5
+           24          127            0            0            9            0           19           35            2
+            0            0         1341           19           80            1          287           10            0
+            0            0           22         1859           11            1           68           24            0
+            0            0          193           42          520            9          141           16            0
+            0            0            7           43           10          635           34           17            0
+            0            0          179          112           21           13          976           23            0
+            3           34            1            3            3            5           12          194           41
+            0            0            0            0            1            3            1           76          119
+written to results/rf/raw_taskA_*.csv
+  [Random Forest (features) | task A] test subjects 1-6: acc 0.8058  macroF1 0.7616  train 21.9 s  (trees=200 | val F1 50:0.6817 100:0.6778 200:0.7014 )
+  [Random Forest (features) | task A] test subjects 7-12: acc 0.8420  macroF1 0.6862  train 2.0 s  (trees=100 | val F1 50:0.6681 100:0.6851 200:0.6778 )
+  [Random Forest (features) | task A] test subjects 13-18: acc 0.8112  macroF1 0.7224  train 3.8 s  (trees=200 | val F1 50:0.5292 100:0.5375 200:0.5453 )
+  [Random Forest (features) | task A] test subjects 19-24: acc 0.6426  macroF1 0.6040  train 1.9 s  (trees=100 | val F1 50:0.6402 100:0.7124 200:0.7122 )
+  [Random Forest (features) | task A] test subjects 25-30: acc 0.8558  macroF1 0.7158  train 2.1 s  (trees=100 | val F1 50:0.7224 100:0.7326 200:0.7304 )
+
+=== Random Forest (features) | task A | 5 fold(s) ===
+accuracy 0.7915 +- 0.0858   macro F1 0.6980 +- 0.0590
+train time 6.33 s/fold   prediction 74.49 us/sample
+class           precision  recall     F1         support
+StandingUpFS    0.8077     0.5490     0.6537     153
+StandingUpFL    0.6276     0.4213     0.5042     216
+Walking         0.8730     0.8303     0.8511     1738
+Running         0.9399     0.9763     0.9577     1985
+GoingUpS        0.5073     0.4908     0.4989     921
+Jumping         0.7923     0.8847     0.8360     746
+GoingDownS      0.7147     0.6964     0.7054     1324
+LyingDownFS     0.5823     0.8243     0.6825     296
+SittingDown     0.6923     0.6300     0.6597     200
+confusion matrix, all folds (rows = true, cols = predicted):
+           84           21            0            0            0            0            0           28           20
+           16           91            1            0            7            1            3           82           15
+            0            0         1443           13          198            1           83            0            0
+            0            0           12         1938            7           12           16            0            0
+            0            0          109            8          452           94          255            3            0
+            0            0            0           31           44          660           11            0            0
+            0            0           86           72          179           65          922            0            0
+            0           26            1            0            4            0            0          244           21
+            4            7            1            0            0            0            0           62          126
+written to results/rf/features_taskA_*.csv
+  [Random Forest (raw) | task B] test subjects 1-6: acc 0.9376  macroF1 0.9311  fallRecall 0.865868  train 34.2 s  (trees=100 | val F1 50:0.9504 100:0.9542 200:0.9532 )
+  [Random Forest (raw) | task B] test subjects 7-12: acc 0.9561  macroF1 0.9528  fallRecall 0.937572  train 66.5 s  (trees=200 | val F1 50:0.9427 100:0.9446 200:0.9468 )
+  [Random Forest (raw) | task B] test subjects 13-18: acc 0.9633  macroF1 0.9591  fallRecall 0.938424  train 64.3 s  (trees=50 | val F1 50:0.9337 100:0.9329 200:0.9322 )
+  [Random Forest (raw) | task B] test subjects 19-24: acc 0.9650  macroF1 0.9579  fallRecall 0.930939  train 66.5 s  (trees=50 | val F1 50:0.9711 100:0.9680 200:0.9680 )
+  [Random Forest (raw) | task B] test subjects 25-30: acc 0.9658  macroF1 0.9644  fallRecall 0.938285  train 56.2 s  (trees=200 | val F1 50:0.9055 100:0.9091 200:0.9118 )
+
+=== Random Forest (raw) | task B | 5 fold(s) ===
+accuracy 0.9575 +- 0.0118   macro F1 0.9531 +- 0.0129   fall recall 0.9222 +- 0.0317
+train time 57.53 s/fold   prediction 59.89 us/sample
+class           precision  recall     F1         support
+NoFall          0.9580     0.9772     0.9675     7579
+Fall            0.9572     0.9225     0.9395     4192
+confusion matrix, all folds (rows = true, cols = predicted):
+         7406          173
+          325         3867
+written to results/rf/raw_taskB_*.csv
+  [Random Forest (features) | task B] test subjects 1-6: acc 0.9948  macroF1 0.9943  fallRecall 0.985629  train 4.4 s  (trees=200 | val F1 50:0.9922 100:0.9922 200:0.9926 )
+  [Random Forest (features) | task B] test subjects 7-12: acc 0.9936  macroF1 0.9931  fallRecall 0.991908  train 1.1 s  (trees=50 | val F1 50:0.9878 100:0.9878 200:0.9878 )
+  [Random Forest (features) | task B] test subjects 13-18: acc 0.9894  macroF1 0.9883  fallRecall 0.993842  train 2.1 s  (trees=100 | val F1 50:0.9634 100:0.9639 200:0.9621 )
+  [Random Forest (features) | task B] test subjects 19-24: acc 0.9724  macroF1 0.9677  fallRecall 0.988950  train 2.0 s  (trees=100 | val F1 50:0.9964 100:0.9968 200:0.9964 )
+  [Random Forest (features) | task B] test subjects 25-30: acc 0.9966  macroF1 0.9965  fallRecall 0.991632  train 4.2 s  (trees=200 | val F1 50:0.9910 100:0.9919 200:0.9929 )
+
+=== Random Forest (features) | task B | 5 fold(s) ===
+accuracy 0.9894 +- 0.0098   macro F1 0.9880 +- 0.0117   fall recall 0.9904 +- 0.0032
+train time 2.76 s/fold   prediction 9.34 us/sample
+class           precision  recall     F1         support
+NoFall          0.9947     0.9885     0.9916     7579
+Fall            0.9795     0.9905     0.9849     4192
+confusion matrix, all folds (rows = true, cols = predicted):
+         7492           87
+           40         4152
+written to results/rf/features_taskB_*.csv

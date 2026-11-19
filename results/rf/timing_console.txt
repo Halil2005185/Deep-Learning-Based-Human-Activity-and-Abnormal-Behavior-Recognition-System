@@ -1,0 +1,6 @@
+timing rf feature_extraction task A: train median 0.000 s, predict median 105.717 us/window (5 repeats)
+timing rf raw task A: train median 15.885 s, predict median 47.859 us/window (5 repeats)
+timing rf features task A: train median 2.540 s, predict median 24.333 us/window (5 repeats)
+timing rf feature_extraction task B: train median 0.000 s, predict median 136.754 us/window (5 repeats)
+timing rf raw task B: train median 66.169 s, predict median 100.326 us/window (5 repeats)
+timing rf features task B: train median 4.192 s, predict median 17.055 us/window (5 repeats)

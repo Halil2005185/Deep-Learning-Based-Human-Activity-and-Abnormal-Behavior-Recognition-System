@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Draws an SVG path from start to end (paths use pathLength="1"). */
+@theme {
+  --animate-draw: draw 0.9s linear both;
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to   { stroke-dashoffset: 0; }
+  }
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+}

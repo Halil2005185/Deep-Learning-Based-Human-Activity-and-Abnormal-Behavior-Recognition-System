@@ -1,0 +1,13 @@
+# Everything below is rebuilt from the sources and is not uploaded.
+
+# .\scripts\build.ps1
+/bin/
+# .\scripts\prepare_data.ps1
+data/processed/
+# .\bin\demo.exe train
+/models/
+# .\bin\rf.exe holdout
+results/rf/holdout/
+# npm install / npm run build (in frontend/)
+frontend/node_modules/
+frontend/dist/
