@@ -7,6 +7,7 @@
 // The fall detector (task B) runs first; only if it finds no fall, the activity model (task A)
 // names the activity.
 #include "data.hpp"
+#include "data_cleaning.hpp"
 #include "split.hpp"
 #include "features.hpp"
 #include "metrics.hpp"
@@ -57,11 +58,13 @@ string bestVariant(const string& task)
 void train()
 {
   filesystem::create_directories("models");
+  Dataset cleaned = loadDataset();
+  cleanDataset(cleaned);
   for (string task : {"A", "B"})
   {
     string variant = bestVariant(task);
     size_t trees = paramValue(chosenParams(variant, task), "trees");  // chosen for train 1-24
-    Dataset d = loadTask(task);
+    Dataset d = makeTaskDataset(cleaned, task);
     Fold fold = makeFolds(d.subject, true)[0];  // train = subjects 1-24
     arma::Row<size_t> y = d.y.cols(fold.train);
     RandomSeed(42);
