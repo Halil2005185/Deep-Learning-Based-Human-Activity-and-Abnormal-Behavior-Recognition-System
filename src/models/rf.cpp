@@ -5,6 +5,7 @@
 //        bin\rf.exe holdout    one split: train subjects 1-24, test 25-30 -> results/rf/holdout/
 //        bin\rf.exe timing     fit + predict 5 times on fold 25-30 -> results/rf/*_timing.csv
 #include "data.hpp"
+#include "data_cleaning.hpp"
 #include "split.hpp"
 #include "features.hpp"
 #include "metrics.hpp"
@@ -104,9 +105,11 @@ void timeFeatureExtraction(const Dataset& d)
 int main(int argc, char** argv)
 {
   string mode = argc > 1 ? argv[1] : "cv";
+  Dataset cleaned = loadDataset();
+  cleanDataset(cleaned);
   for (string task : {"A", "B"})
   {
-    Dataset d = loadTask(task);
+    Dataset d = makeTaskDataset(cleaned, task);
     // Random Forest is scale-invariant, so the features are not standardized.
     arma::mat F = extractFeatures(d.X);
     if (mode == "timing")
