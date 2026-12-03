@@ -1,4 +1,4 @@
-# Human Activity and Fall Recognition with Random Forest
+# Human Activity and Fall Recognition with Random Forest and Linear SVM
 
 ## 1. Idea
 
@@ -7,8 +7,9 @@ system should (A) recognise which daily activity a person is doing and (B) detec
 window contains a fall. Falls are the "abnormal behaviour" of interest: a reliable fall detector
 can raise an alarm for elderly people living alone.
 
-The classifier is a Random Forest (C++17, mlpack 4.8). The main question is which input works
-better for it: the raw sensor readings, or a small set of hand-crafted features.
+The main classifier is a Random Forest (C++17, mlpack 4.8). The first question is which input works
+better for it: the raw sensor readings, or a small set of hand-crafted features. The second is how
+it compares with a simpler model, a Linear SVM, given the same features and the same evaluation.
 
 ## 2. Dataset
 
@@ -34,8 +35,9 @@ SittingDown 200.
   of a fold, so the model is always tested on people it has never seen. This is harder, and more
   realistic, than a random split, where windows of the same person end up on both sides.
 - **Tuning without test data.** In every fold, the next group of 6 training subjects is held out
-  as validation. The number of trees (50, 100 or 200) with the best validation macro F1 is chosen,
-  and the forest is retrained on all 24 training subjects before being tested once.
+  as validation. The setting with the best validation macro F1 is chosen (Random Forest: 50, 100
+  or 200 trees; Linear SVM: λ ∈ {0.0001, 0.001, 0.01, 0.1, 1}), and the model is retrained on all
+  24 training subjects before being tested once.
 - **Metrics.** Accuracy; macro F1 (every class weighs the same, which matters with imbalanced
   classes); per-class precision / recall / F1; and for task B the **fall recall** (share of falls
   detected). Confusion matrices are summed over the 5 folds; mean ± std are over the 5 folds.
@@ -57,10 +59,20 @@ impurity with mlpack's default stopping settings (minimum leaf size 1, no depth 
 |---|---|---|
 | RF (raw) | the 453 raw readings: 151 time steps × x, y, z at 50 Hz, unscaled | ≈ 21 of 453 |
 | RF (features) | 28 features: for each of x, y, z and the magnitude √(x²+y²+z²): mean, std, min, max, energy (mean of squares), dominant frequency (FFT), normalized spectral entropy | ≈ 5 of 28 |
+| Linear SVM (features) | the same 28 features, standardized | all 28 (one weight each per class) |
 
 The FFT features describe the rhythm of the movement (e.g. step frequency). The statistics
 describe intensity (std, energy, max) and phone orientation (the mean of each axis is mostly
-gravity). No scaling is needed: tree splits are thresholds, so scaling would not change anything.
+gravity). No scaling is needed for the forest: tree splits are thresholds, so scaling would not
+change anything.
+
+**Linear SVM.** For every class it learns one weight per feature and a bias, and predicts the class
+whose weighted sum is largest (mlpack `LinearSVM`: multi-class hinge loss, margin 1, trained with
+L-BFGS). λ controls the regularization: larger λ keeps the weights small and the model simpler.
+mlpack 4.8 offers no kernel SVM, so the decision boundaries between classes are straight
+(linear) in the feature space. Unlike trees, an SVM depends on the scale of each feature, so the
+28 features are standardized (mean 0, std 1) with the mean and std of the training windows of each
+fit only. The SVM was run on the features only, the input that worked best for the forest.
 
 ## 5. Results
 
@@ -70,38 +82,41 @@ gravity). No scaling is needed: tree splits are thresholds, so scaling would not
 |---|---|---|---|---|---|---|
 | A: 9 activities | RF (raw) | 77.4 ± 5.7 | 69.3 ± 2.5 | – | 15.9 | 47.9 |
 | A: 9 activities | RF (features) | **79.1 ± 8.6** | **69.8 ± 5.9** | – | 2.5 | 24.3 |
+| A: 9 activities | Linear SVM (features) | 75.8 ± 8.2 | 64.4 ± 6.0 | – | 0.38 | 0.3 |
 | B: fall / no fall | RF (raw) | 95.8 ± 1.2 | 95.3 ± 1.3 | 92.2 ± 3.2 | 66.2 | 100.3 |
 | B: fall / no fall | RF (features) | **98.9 ± 1.0** | **98.8 ± 1.2** | **99.0 ± 0.3** | 4.2 | 17.1 |
+| B: fall / no fall | Linear SVM (features) | 97.4 ± 1.9 | 97.2 ± 2.0 | 98.5 ± 1.2 | 0.25 | 0.1 |
 
 Times: median of 5 runs on fold 25-30 (24 training subjects), pinned to the performance cores.
-The prediction column covers the forest only. The feature variant must first compute its 28
-features, which takes 106 µs per window (task A test fold) to 137 µs (task B), so its total time
-per window is about 130 µs (A) and 154 µs (B). One of the 5 raw task-B fits took 970 s
+The prediction column covers the model only. The feature models must first compute the 28
+features, which takes 106 µs per window (task A test fold) to 137 µs (task B), so their total time
+per window is about 130 µs (A) and 154 µs (B) for the forest and about 106 µs and 137 µs for the
+SVM. One of the 5 raw task-B fits took 970 s
 (probably a pause of the laptop); the median ignores it, and the other four took 57-69 s.
 
 ### Per test fold (macro F1 %)
 
-| Test subjects | A raw | A features | B raw | B features |
-|---|---|---|---|---|
-| 1-6 | 69.9 | 76.2 | 93.1 | 99.4 |
-| 7-12 | 71.3 | 68.6 | 95.3 | 99.3 |
-| 13-18 | 68.1 | 72.2 | 95.9 | 98.8 |
-| 19-24 | 65.5 | 60.4 | 95.8 | 96.8 |
-| 25-30 | 71.6 | 71.6 | 96.4 | 99.6 |
+| Test subjects | A: RF raw | A: RF features | A: SVM | B: RF raw | B: RF features | B: SVM |
+|---|---|---|---|---|---|---|
+| 1-6 | 69.9 | 76.2 | 62.1 | 93.1 | 99.4 | 94.1 |
+| 7-12 | 71.3 | 68.6 | 60.4 | 95.3 | 99.3 | 98.3 |
+| 13-18 | 68.1 | 72.2 | 69.8 | 95.9 | 98.8 | 98.4 |
+| 19-24 | 65.5 | 60.4 | 57.9 | 95.8 | 96.8 | 96.3 |
+| 25-30 | 71.6 | 71.6 | 71.6 | 96.4 | 99.6 | 98.7 |
 
 ### Task A per class (F1 %, all folds)
 
-| Class | Windows | RF (raw) | RF (features) |
-|---|---|---|---|
-| StandingUpFS | 153 | 54.8 | **65.4** |
-| StandingUpFL | 216 | **58.9** | 50.4 |
-| Walking | 1,738 | 77.0 | **85.1** |
-| Running | 1,985 | 91.5 | **95.8** |
-| GoingUpS | 921 | **65.9** | 49.9 |
-| Jumping | 746 | **89.9** | 83.6 |
-| GoingDownS | 1,324 | 68.2 | **70.5** |
-| LyingDownFS | 296 | 54.4 | **68.3** |
-| SittingDown | 200 | 64.9 | **66.0** |
+| Class | Windows | RF (raw) | RF (features) | Linear SVM (features) |
+|---|---|---|---|---|
+| StandingUpFS | 153 | 54.8 | **65.4** | 46.6 |
+| StandingUpFL | 216 | **58.9** | 50.4 | 44.9 |
+| Walking | 1,738 | 77.0 | **85.1** | 82.8 |
+| Running | 1,985 | 91.5 | **95.8** | 89.5 |
+| GoingUpS | 921 | **65.9** | 49.9 | 49.0 |
+| Jumping | 746 | **89.9** | 83.6 | 82.9 |
+| GoingDownS | 1,324 | 68.2 | 70.5 | **71.0** |
+| LyingDownFS | 296 | 54.4 | **68.3** | 60.7 |
+| SittingDown | 200 | 64.9 | **66.0** | 60.9 |
 
 ### Confusion matrices (summed over the 5 folds; rows = true, columns = predicted)
 
@@ -135,10 +150,24 @@ Task A, RF (raw):
 
 Task B:
 
-| | RF (raw): pred. NoFall | RF (raw): pred. Fall | RF (features): pred. NoFall | RF (features): pred. Fall |
-|---|---|---|---|---|
-| true NoFall (7,579) | 7,406 | 173 | 7,492 | 87 |
-| true Fall (4,192) | **325** | 3,867 | **40** | 4,152 |
+| | RF (raw): pred. NoFall | RF (raw): pred. Fall | RF (features): pred. NoFall | RF (features): pred. Fall | SVM: pred. NoFall | SVM: pred. Fall |
+|---|---|---|---|---|---|---|
+| true NoFall (7,579) | 7,406 | 173 | 7,492 | 87 | 7,334 | 245 |
+| true Fall (4,192) | **325** | 3,867 | **40** | 4,152 | **61** | 4,131 |
+
+Task A, Linear SVM (features):
+
+| true \ predicted | StUpFS | StUpFL | Walk | Run | UpS | Jump | DownS | LyDnFS | SitDn |
+|---|---|---|---|---|---|---|---|---|---|
+| StandingUpFS | **61** | 41 | 0 | 0 | 2 | 0 | 5 | 21 | 23 |
+| StandingUpFL | 33 | **94** | 12 | 0 | 7 | 0 | 2 | 50 | 18 |
+| Walking | 0 | 0 | **1430** | 23 | 218 | 0 | 67 | 0 | 0 |
+| Running | 0 | 0 | 77 | **1797** | 9 | 30 | 72 | 0 | 0 |
+| GoingUpS | 7 | 15 | 104 | 47 | **436** | 59 | 235 | 16 | 2 |
+| Jumping | 0 | 0 | 3 | 81 | 13 | **612** | 37 | 0 | 0 |
+| GoingDownS | 0 | 0 | 91 | 83 | 162 | 29 | **958** | 1 | 0 |
+| LyingDownFS | 2 | 46 | 0 | 0 | 10 | 0 | 0 | **193** | 45 |
+| SittingDown | 6 | 7 | 1 | 0 | 1 | 0 | 0 | 59 | **126** |
 
 ## 6. Analysis
 
@@ -169,6 +198,18 @@ each split sees only ≈ 21 of the 453 raw values.
   short, similar movements with few training windows (153-296), which pulls macro F1 well below
   accuracy.
 
+**Random Forest vs. Linear SVM (same 28 features).** The forest is better on both tasks: macro F1
+69.8 % vs. 64.4 % for activities and 98.8 % vs. 97.2 % for falls. Per fold, it is better in 9 of the
+10 comparisons; on test subjects 25-30 of task A both reach 71.6 %. For falls the SVM finds almost
+as many falls (fall recall 98.5 % vs. 99.0 %; it misses 61 instead of 40), but it raises almost
+three times as many false alarms (245 vs. 87). For activities the SVM is lower on 8 of the 9
+classes, most clearly on the small transition classes (StandingUpFS 46.6 % vs. 65.4 %, LyingDownFS
+60.7 % vs. 68.3 %); only GoingDownS is slightly higher (71.0 % vs. 70.5 %). A likely reason is that
+the SVM can only draw straight boundaries between classes in the feature space, while the trees can
+combine thresholds on different features; we did not test this further (for example with a kernel
+SVM, which mlpack does not offer). The SVM's advantage is speed: it trains in 0.25-0.38 s instead of
+2.5-4.2 s, and its prediction (0.1-0.3 µs) is negligible next to the feature extraction.
+
 **People matter more than the input.** On task A both variants do worst on test subjects 19-24
 (macro F1 65.5 % raw, 60.4 % features). The feature forest ranges from 60.4 % to 76.2 % depending
 on which 6 people are tested. The test subjects change the result by more (up to 16 points) than
@@ -190,21 +231,23 @@ prediction for task A (48 vs. about 130 µs) and somewhat faster for task B (100
 
 ## 7. Limitations
 
-1. **Only the number of trees was tuned**, and only on one validation group per fold (not a full
-   inner cross-validation). Leaf size, depth and the number of dimensions per split stayed at
-   mlpack's defaults.
-2. **Task A difference is not significant.** With 5 folds and a 0.5-point difference, we cannot
+1. **Only one setting per model was tuned** (the number of trees; for the SVM, λ), and only on one
+   validation group per fold (not a full inner cross-validation). Leaf size, depth and the number of
+   dimensions per split stayed at mlpack's defaults; the SVM's margin stayed at 1.
+2. **The SVM is linear only.** mlpack 4.8 has no kernel SVM, so the comparison is with a linear
+   SVM; a kernel SVM (for example with an RBF kernel) could do better and was not tested.
+3. **Task A difference is not significant.** With 5 folds and a 0.5-point difference, we cannot
    say that one input is better for activity recognition; no statistical test was run.
-3. **Small classes.** StandingUpFS (153 windows) and SittingDown (200) have few examples; their
+4. **Small classes.** StandingUpFS (153 windows) and SittingDown (200) have few examples; their
    scores vary a lot between folds and pull down macro F1.
-4. **Fixed, pre-segmented windows.** UniMiB SHAR provides windows already cut around the activity
+5. **Fixed, pre-segmented windows.** UniMiB SHAR provides windows already cut around the activity
    or the fall (the impact is usually near the middle, but not at a fixed position). A real system must segment a continuous stream, where falls are rare and false
    alarms matter more.
-5. **One dataset, one phone position.** The results may not transfer to other devices, placements
+6. **One dataset, one phone position.** The results may not transfer to other devices, placements
    or populations. UniMiB subjects are mostly young adults, and real falls of elderly people differ.
-6. **Timing on a laptop.** Pinning to the performance cores and taking the median of 5 runs makes
+7. **Timing on a laptop.** Pinning to the performance cores and taking the median of 5 runs makes
    the times stable, but they are for this CPU, not for a phone.
-7. **The demo shows only 6 unseen subjects.** The demo models are trained on subjects 1-24, and
+8. **The demo shows only 6 unseen subjects.** The demo models are trained on subjects 1-24, and
    only windows of subjects 25-30 are new to them. The demo's accuracy on them (85.6 % / 99.7 %)
    is a single fold's result, higher than the 5-fold mean, because 25-30 is one of the easier
    groups.
@@ -221,6 +264,11 @@ For the 9 daily activities, both inputs reach about 70 % macro F1 (79 % accuracy
 They make different mistakes: features are clearly better for Walking, LyingDownFS and StandingUpFS,
 raw readings for GoingUpS, StandingUpFL and Jumping. Separating walking from stairs is the main
 open problem.
+
+A Linear SVM on the same features is clearly weaker for activities (64.4 % vs. 69.8 % macro F1)
+and slightly weaker for falls (97.2 % vs. 98.8 %), mainly because it raises almost three times as
+many false alarms. It trains about 7-17 times faster, but both models are fast enough, so the
+Random Forest is the better choice here.
 
 The demo therefore uses the feature forest for both tasks, trained on subjects 1-24 and shown on
 the unseen subjects 25-30 (`demo.exe unseen`). It is clearly best for falls, slightly

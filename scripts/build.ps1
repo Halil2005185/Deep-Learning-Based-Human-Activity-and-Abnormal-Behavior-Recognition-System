@@ -7,6 +7,7 @@ New-Item -ItemType Directory -Force bin | Out-Null
 
 $programs = [ordered]@{
     rf      = "src/models/rf.cpp"
+    svm     = "src/models/svm.cpp"
     compare = "src/tools/compare.cpp"
     demo    = "src/tools/demo.cpp"
 }

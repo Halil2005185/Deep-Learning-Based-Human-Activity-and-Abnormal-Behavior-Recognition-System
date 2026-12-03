@@ -1,0 +1,46 @@
+﻿Data cleaning: 11771 samples before, 0 invalid removed, 11771 valid remaining.
+  invalid class: 0, invalid subject: 0, NaN/Inf: 0, |acceleration| > 200: 0
+  [Linear SVM (features) | task A] test subjects 1-6: acc 0.7426  macroF1 0.6210  train 0.6 s  (lambda=0.001 | val F1 0.0001:0.6082 0.001:0.6098 0.01:0.6056 0.1:0.6060 1:0.4480 )
+  [Linear SVM (features) | task A] test subjects 7-12: acc 0.7785  macroF1 0.6036  train 0.2 s  (lambda=0.0001 | val F1 0.0001:0.6651 0.001:0.6326 0.01:0.6230 0.1:0.4944 1:0.4233 )
+  [Linear SVM (features) | task A] test subjects 13-18: acc 0.7810  macroF1 0.6977  train 0.3 s  (lambda=0.0001 | val F1 0.0001:0.5717 0.001:0.5533 0.01:0.5210 0.1:0.5472 1:0.3358 )
+  [Linear SVM (features) | task A] test subjects 19-24: acc 0.6303  macroF1 0.5795  train 0.7 s  (lambda=0.01 | val F1 0.0001:0.7264 0.001:0.7254 0.01:0.7343 0.1:0.5993 1:0.5132 )
+  [Linear SVM (features) | task A] test subjects 25-30: acc 0.8565  macroF1 0.7162  train 0.4 s  (lambda=0.0001 | val F1 0.0001:0.5993 0.001:0.5901 0.01:0.5642 0.1:0.5318 1:0.4267 )
+
+=== Linear SVM (features) | task A | 5 fold(s) ===
+accuracy 0.7578 +- 0.0825   macro F1 0.6436 +- 0.0600
+per class (all folds):
+  StandingUpFS   precision 0.5596  recall 0.3987  F1 0.4656
+  StandingUpFL   precision 0.4631  recall 0.4352  F1 0.4487
+  Walking        precision 0.8324  recall 0.8228  F1 0.8275
+  Running        precision 0.8848  recall 0.9053  F1 0.8949
+  GoingUpS       precision 0.5082  recall 0.4734  F1 0.4902
+  Jumping        precision 0.8384  recall 0.8204  F1 0.8293
+  GoingDownS     precision 0.6962  recall 0.7236  F1 0.7096
+  LyingDownFS    precision 0.5676  recall 0.6520  F1 0.6069
+  SittingDown    precision 0.5888  recall 0.6300  F1 0.6087
+confusion matrix (rows = true, cols = predicted):
+           61           41            0            0            2            0            5           21           23
+           33           94           12            0            7            0            2           50           18
+            0            0         1430           23          218            0           67            0            0
+            0            0           77         1797            9           30           72            0            0
+            7           15          104           47          436           59          235           16            2
+            0            0            3           81           13          612           37            0            0
+            0            0           91           83          162           29          958            1            0
+            2           46            0            0           10            0            0          193           45
+            6            7            1            0            1            0            0           59          126
+written to results/svm/features_taskA_*.csv
+  [Linear SVM (features) | task B] test subjects 1-6: acc 0.9433  macroF1 0.9405  fallRecall 1.0000  train 0.1 s  (lambda=0.1 | val F1 0.0001:0.9829 0.001:0.9843 0.01:0.9764 0.1:0.9844 1:0.9551 )
+  [Linear SVM (features) | task B] test subjects 7-12: acc 0.9847  macroF1 0.9834  fallRecall 0.9676  train 0.2 s  (lambda=0.0001 | val F1 0.0001:0.9836 0.001:0.9822 0.01:0.9735 0.1:0.9384 1:0.9180 )
+  [Linear SVM (features) | task B] test subjects 13-18: acc 0.9856  macroF1 0.9841  fallRecall 0.9828  train 0.2 s  (lambda=0.0001 | val F1 0.0001:0.9481 0.001:0.9404 0.01:0.9404 0.1:0.9371 1:0.8683 )
+  [Linear SVM (features) | task B] test subjects 19-24: acc 0.9683  macroF1 0.9630  fallRecall 0.9876  train 0.1 s  (lambda=0.0001 | val F1 0.0001:0.9915 0.001:0.9884 0.01:0.9863 0.1:0.9837 1:0.9576 )
+  [Linear SVM (features) | task B] test subjects 25-30: acc 0.9876  macroF1 0.9872  fallRecall 0.9895  train 0.3 s  (lambda=0.01 | val F1 0.0001:0.9802 0.001:0.9751 0.01:0.9812 0.1:0.9789 1:0.9503 )
+
+=== Linear SVM (features) | task B | 5 fold(s) ===
+accuracy 0.9739 +- 0.0188   macro F1 0.9716 +- 0.0199   fall recall 0.9855 +- 0.0118
+per class (all folds):
+  NoFall         precision 0.9918  recall 0.9677  F1 0.9796
+  Fall           precision 0.9440  recall 0.9854  F1 0.9643
+confusion matrix (rows = true, cols = predicted):
+         7334          245
+           61         4131
+written to results/svm/features_taskB_*.csv

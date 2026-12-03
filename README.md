@@ -28,7 +28,7 @@ The dataset is included in `data/raw/`.
 
 ```powershell
 .\scripts\prepare_data.ps1          # data/raw -> data/processed
-.\scripts\build.ps1                 # builds bin\rf.exe, bin\compare.exe, bin\demo.exe
+.\scripts\build.ps1                 # builds bin\rf.exe, bin\svm.exe, bin\compare.exe, bin\demo.exe
 $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
 .\bin\demo.exe train                # trains the demo models (uses the results in results/rf)
 .\bin\demo.exe unseen               # classifies 8 windows of unseen people

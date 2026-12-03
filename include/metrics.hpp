@@ -85,13 +85,16 @@ inline double macroF1(const arma::Row<size_t>& truth, const arma::Row<size_t>& p
 // ---------- results of one run ----------
 
 // Collects the folds of one variant ("raw" / "features") on one task, prints them and writes
-// results/rf[/holdout]/<variant>_task<T>_{folds,summary,perclass,confusion}.csv.
+// results/<model>[/holdout]/<variant>_task<T>_{folds,summary,perclass,confusion}.csv.
+// model = "rf" (Random Forest) or "svm" (Linear SVM).
 class Report
 {
  public:
-  Report(const string& variant, const Dataset& d, bool holdout)
-    : variant(variant), label("Random Forest (" + variant + ")"), task(d.task), names(d.names),
-      dir(holdout ? "results/rf/holdout" : "results/rf"),
+  Report(const string& variant, const Dataset& d, bool holdout, const string& model = "rf")
+    : variant(variant),
+      label((model == "svm" ? "Linear SVM (" : "Random Forest (") + variant + ")"),
+      task(d.task), names(d.names),
+      dir("results/" + model + (holdout ? "/holdout" : "")),
       total(d.names.size(), d.names.size(), arma::fill::zeros) {}
 
   void addFold(const Fold& fold, const arma::Row<size_t>& truth, const arma::Row<size_t>& pred,
@@ -184,11 +187,11 @@ class Report
 const int TIMING_REPEATS = 5;
 
 // The params text (e.g. "trees=100 | val F1 ...") that the 5-fold run stored for test fold 25-30.
-inline string chosenParams(const string& variant, const string& task)
+inline string chosenParams(const string& variant, const string& task, const string& model = "rf")
 {
-  for (const vector<string>& row : readCsv("results/rf/" + variant + "_task" + task + "_folds.csv"))
+  for (const vector<string>& row : readCsv("results/" + model + "/" + variant + "_task" + task + "_folds.csv"))
     if (row[0] == "25-30") return row.back();
-  throw runtime_error("run bin\\rf.exe first: no fold 25-30 in results/rf/");
+  throw runtime_error("run bin\\" + model + ".exe first: no fold 25-30 in results/" + model + "/");
 }
 
 // The number after "key=" in a params text.
@@ -203,11 +206,12 @@ inline double median(vector<double> v)
   return v[v.size() / 2];
 }
 
-// Writes results/rf/<name>_task<T>_timing.csv with the medians and all repeats.
+// Writes results/<model>/<name>_task<T>_timing.csv with the medians and all repeats.
 inline void writeTiming(const string& name, const string& task, const vector<double>& trainSec,
-                        const vector<double>& predUs)
+                        const vector<double>& predUs, const string& model = "rf")
 {
-  ofstream f("results/rf/" + name + "_task" + task + "_timing.csv");
+  filesystem::create_directories("results/" + model);
+  ofstream f("results/" + model + "/" + name + "_task" + task + "_timing.csv");
   f << "repeats,train_s_median,pred_us_per_window_median,train_s_all,pred_us_all\n"
     << trainSec.size() << "," << median(trainSec) << "," << median(predUs) << ",";
   for (double t : trainSec) f << t << " ";
@@ -217,3 +221,4 @@ inline void writeTiming(const string& name, const string& task, const vector<dou
   cout << fixed << setprecision(3) << "timing " << name << " task " << task << ": train median "
        << median(trainSec) << " s, predict median " << median(predUs) << " us/window\n";
 }
+ 

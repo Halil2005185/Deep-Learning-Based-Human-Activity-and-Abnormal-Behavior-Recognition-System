@@ -1,0 +1,10 @@
+true\pred,StandingUpFS,StandingUpFL,Walking,Running,GoingUpS,Jumping,GoingDownS,LyingDownFS,SittingDown
+StandingUpFS,61,41,0,0,2,0,5,21,23
+StandingUpFL,33,94,12,0,7,0,2,50,18
+Walking,0,0,1430,23,218,0,67,0,0
+Running,0,0,77,1797,9,30,72,0,0
+GoingUpS,7,15,104,47,436,59,235,16,2
+Jumping,0,0,3,81,13,612,37,0,0
+GoingDownS,0,0,91,83,162,29,958,1,0
+LyingDownFS,2,46,0,0,10,0,0,193,45
+SittingDown,6,7,1,0,1,0,0,59,126

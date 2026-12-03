@@ -105,6 +105,23 @@ Decisions made along the way are marked **Decision**.
 - The 4.8 API `data::Save(file, model, data::Fatal)` / `data::Load(...)` is used; the older
   `"model"`-name overloads are deprecated.
 
+## Phase 5c: Linear SVM as a second model (`src/models/svm.cpp`)
+- Requested: compare the Random Forest with an SVM. mlpack 4.8 only has `LinearSVM` (no kernel),
+  so it is a linear SVM (multi-class hinge loss, L-BFGS, with intercept), on the 28 features.
+- Same evaluation as `rf.cpp`: subject-wise 5-fold CV, the same folds, and lambda
+  ∈ {0.0001, 0.001, 0.01, 0.1, 1} chosen in every fold on a validation group of training subjects.
+- **Decision:** the features are standardized (mlpack `StandardScaler`) with the mean and std of the
+  training windows of each fit only, because an SVM, unlike trees, depends on the scale of each feature.
+- `metrics.hpp`: `Report`, `chosenParams` and `writeTiming` take an optional model name
+  (default `"rf"`), so the SVM writes to `results/svm/`. Random Forest output is unchanged (checked:
+  the demo export is byte-identical).
+- Result (mean ± std over 5 folds): task A accuracy 75.8 ± 8.2 %, macro F1 64.4 ± 6.0 %; task B
+  accuracy 97.4 ± 1.9 %, macro F1 97.2 ± 2.0 %, fall recall 98.5 ± 1.2 %. Below RF (features) on
+  both tasks, but much faster: training 0.38 s / 0.25 s and prediction 0.3 / 0.1 µs per window
+  (median of 5, pinned to the P-cores; the 28 features must still be computed first).
+- `compare.cpp` now lists RF (raw), RF (features) and Linear SVM (features) in every table. The demo
+  and the web interface still use RF (features), the best model on both tasks.
+
 ## Phase 6: web interface (`frontend/`)
 - Requested: a React + Tailwind interface. Node 24 / npm 11 were already installed. With the
   user's approval, `npm install` added react, react-dom, vite, @vitejs/plugin-react, tailwindcss

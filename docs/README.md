@@ -22,9 +22,10 @@ har-project/
 │   └── metrics.hpp    accuracy, macro F1, per-class P/R/F1, fall recall, confusion matrix,
 │                      CSV reading/writing, timing helpers
 ├── src/models/
-│   └── rf.cpp         Random Forest, raw and features, both tasks (trees tuned: 50/100/200)
+│   ├── rf.cpp         Random Forest, raw and features, both tasks (trees tuned: 50/100/200)
+│   └── svm.cpp        Linear SVM on the standardized features, both tasks (lambda tuned)
 ├── src/tools/
-│   ├── compare.cpp    reads results/rf/ and writes results/comparison.md
+│   ├── compare.cpp    reads results/rf/ and results/svm/ and writes results/comparison.md
 │   └── demo.cpp       trains the demo models on subjects 1-24 / classifies windows
 ├── scripts/
 │   ├── prepare_data.ps1   creates data/processed/ from data/raw/
@@ -33,9 +34,9 @@ har-project/
 ├── frontend/   web interface (React + Tailwind, Vite): live demo and results
 │   ├── src/               App.jsx, data.js, components/ (LiveDemo, SignalChart, Results, ui)
 │   └── public/data.json   written by demo.exe export (not edited by hand)
-├── bin/        compiled programs (rf.exe, compare.exe, demo.exe)
+├── bin/        compiled programs (rf.exe, svm.exe, compare.exe, demo.exe)
 ├── models/     demo models trained on subjects 1-24 (rf_<variant>_taskA.bin, rf_<variant>_taskB.bin)
-├── results/    rf/ (CSV files) and comparison.md
+├── results/    rf/ and svm/ (CSV files) and comparison.md
 └── docs/       README.md, REPORT.md, PROGRESS.md
 ```
 
@@ -63,6 +64,7 @@ To run one program on its own, first put the MSYS2 DLLs on the PATH:
 ```powershell
 $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
 .\bin\rf.exe            # 5-fold CV: raw + features, task A + B          (~20 min)
+.\bin\svm.exe           # 5-fold CV: Linear SVM on the features, A + B  (~30 s)
 .\bin\rf.exe holdout    # single split: train 1-24, test 25-30 -> results\rf\holdout\
 .\bin\rf.exe timing     # fit + predict 5x on fold 25-30, medians -> results\rf\*_timing.csv
 .\bin\compare.exe       # writes results\comparison.md

@@ -1,0 +1,2 @@
+model,task,folds,acc_mean,acc_std,f1_mean,f1_std,fall_recall_mean,fall_recall_std,train_s_mean,pred_us_per_sample_mean
+Linear SVM (features),A,5,0.757788,0.0824692,0.643591,0.0600317,nan,nan,0.438706,0.2401

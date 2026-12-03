@@ -1,0 +1,4 @@
+Data cleaning: 11771 samples before, 0 invalid removed, 11771 valid remaining.
+  invalid class: 0, invalid subject: 0, NaN/Inf: 0, |acceleration| > 200: 0
+timing features task A: train median 0.376 s, predict median 0.282 us/window
+timing features task B: train median 0.249 s, predict median 0.108 us/window
