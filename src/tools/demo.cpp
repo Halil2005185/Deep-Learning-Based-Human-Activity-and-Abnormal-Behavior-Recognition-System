@@ -81,9 +81,9 @@ void train()
 struct Prediction
 {
   bool fall;          // fall detector says "fall"
-  double pFall;       // share of trees voting "fall"
+  double pFall;       // probability of a fall, averaged over the trees
   size_t activity;    // only when no fall: predicted activity
-  arma::vec actProbs; // only when no fall: share of trees voting for each activity
+  arma::vec actProbs; // only when no fall: probability of each activity, averaged over the trees
 };
 
 // The two saved demo forests: [0] = activities (task A), [1] = fall detector (task B).
@@ -292,3 +292,4 @@ int main(int argc, char** argv)
     return 1;
   }
 }
+ explain what 

@@ -114,8 +114,8 @@ npm run dev                # opens a local server, e.g. http://localhost:5173
 ```
 
 - **Live demo:** every window of the unseen subjects 25-30. For the selected window it shows each
-  step of the pipeline in order: the 3 s x/y/z signal, the 28 features, the fall detector's tree
-  votes, the activity model's tree votes (skipped when a fall is detected), and the final answer
+  step of the pipeline in order: the 3 s x/y/z signal, the 28 features, the fall detector's
+  probabilities, the activity model's probabilities (skipped when a fall is detected), and the final answer
   (FALL ALERT or the activity) with ✓/✗ against the true label. "Stream" plays the windows one
   after another like a live feed. Filters: subject, true class, only mistakes.
 - **Results:** raw vs. features table with the timing medians, confusion matrices, F1 per class

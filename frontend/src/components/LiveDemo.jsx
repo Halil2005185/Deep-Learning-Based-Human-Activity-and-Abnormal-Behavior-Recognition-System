@@ -195,7 +195,7 @@ export default function LiveDemo({ data }) {
                     <Bar label="Fall" value={w.pFall} highlight={w.fall} color="bg-red-500" />
                     <Bar label="No fall" value={1 - w.pFall} highlight={!w.fall} color="bg-emerald-500" />
                     <p className="text-xs text-slate-500">
-                      Share of trees voting for each answer. It predicts a fall when most trees vote "fall".
+                      Probability of each answer, averaged over all trees. The answer with the higher probability wins.
                     </p>
                   </div>
                 ) : <Waiting />}
@@ -287,7 +287,7 @@ function Verdict({ w, done }) {
       <div>
         <div className={`text-xs font-medium uppercase tracking-wide ${w.fall ? 'text-red-100' : 'text-slate-500'}`}>Prediction</div>
         <div className="text-2xl font-bold">{w.fall ? '⚠ FALL ALERT' : w.predLabel}</div>
-        <div className={`text-sm ${w.fall ? 'text-red-100' : 'text-slate-500'}`}>confidence {(100 * w.conf).toFixed(1)}% of the trees</div>
+        <div className={`text-sm ${w.fall ? 'text-red-100' : 'text-slate-500'}`}>confidence {(100 * w.conf).toFixed(1)}% (average over the trees)</div>
       </div>
       <div
         className={`rounded-lg px-3 py-2 text-sm font-semibold ${

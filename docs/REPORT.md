@@ -48,9 +48,10 @@ SittingDown 200.
 
 **Random Forest.** An ensemble of decision trees. Each tree is trained on a bootstrap sample of
 the training windows, and at every split it considers only a random subset of the input
-dimensions (√d of them; mlpack's default). Each tree votes for a class, and the class with most
-votes wins. The share of votes is used as the confidence. Trees use the Gini impurity and grow
-until the leaves are pure (minimum leaf size 1).
+dimensions (√d of them; mlpack's default). Each tree outputs a probability for every class. mlpack
+averages these probabilities over all trees and predicts the class with the highest average, which
+is also used as the confidence (this is not a majority vote of the trees). Trees use the Gini
+impurity with mlpack's default stopping settings (minimum leaf size 1, no depth limit).
 
 | Variant | Input | Dimensions considered per split |
 |---|---|---|
@@ -144,21 +145,23 @@ Task B:
 **Fall detection (task B): features are clearly better.** The feature forest misses 40 of 4,192
 falls (fall recall 99.0 %). The raw forest misses 325 (92.2 %). The feature forest also raises
 only half as many false alarms (87 vs. 173), and it is better on every one of the 5 folds. A fall
-is a short, strong impact followed by a change of phone orientation. The features capture this
+is a short, strong impact followed by a change of phone orientation. The features can capture this
 wherever it happens in the window: max/min/std/energy of the magnitude measure the impact, and the
 axis means measure the orientation. In the raw input every time step is a separate dimension, so a
-tree can only learn "a large value at time step 73". When the impact happens a little earlier or
-later in another person's window, a different dimension carries it. Each split also sees only
-≈ 21 random time steps out of 453, so the informative ones are often not even available.
+split can only use the value at one fixed time step. The impact is not at a fixed time step: in the
+fall windows, the largest magnitude is at reading 78 on average, with a standard deviation of 21
+readings (0.4 s), and only 29 % of the peaks lie between readings 70 and 80. This is a plausible
+explanation of the gap, but we did not test it (for example by shifting the windows). In addition,
+each split sees only ≈ 21 of the 453 raw values.
 
 **Activity recognition (task A): no clear winner.** Mean macro F1 is 69.8 % (features) vs.
 69.3 % (raw). The difference of 0.5 points is far smaller than the spread between folds (std
 2.5-5.9 points), and each variant wins on some folds. The two inputs fail in different places:
-- *Features* are much better on Walking (+8.1 F1), Running, LyingDownFS and StandingUpFS. Rhythm
-  (dominant frequency) and intensity separate these well, independent of the step phase.
-- *Raw* readings are better on GoingUpS (+16.0), Jumping and StandingUpFL. Here the **order** of
-  events within a step or jump matters (e.g. how the foot-strike peak is shaped going up vs. down a
-  stair). Window statistics discard that order.
+- *Features* are much better on Walking (+8.1 F1), Running, LyingDownFS and StandingUpFS. A possible
+  reason is that rhythm and intensity do not depend on the phase of the step.
+- *Raw* readings are better on GoingUpS (+16.0), Jumping and StandingUpFL. A possible
+  reason is that the **order** of events within a step or jump matters there, and window statistics
+  discard that order. Neither reason was tested separately.
 - The hardest problem for both is **walking vs. stairs**. With features, 255 GoingUpS windows are
   called GoingDownS and 198 Walking windows GoingUpS; with raw readings, 287 Walking windows are
   called GoingDownS. A pocket accelerometer alone cannot see height, so the three gaits look alike.
@@ -169,8 +172,7 @@ later in another person's window, a different dimension carries it. Each split a
 **People matter more than the input.** On task A both variants do worst on test subjects 19-24
 (macro F1 65.5 % raw, 60.4 % features). The feature forest ranges from 60.4 % to 76.2 % depending
 on which 6 people are tested. The test subjects change the result by more (up to 16 points) than
-the choice of input does on average. This is what subject-wise validation is designed to show: a
-random split would have hidden it.
+the choice of input does on average. Subject-wise validation makes this visible.
 
 **Number of trees.** For fall detection, validation macro F1 differed by at most 0.006 between 50,
 100 and 200 trees. For activities the setting mattered more. 50 trees was sometimes clearly worse
@@ -195,8 +197,8 @@ prediction for task A (48 vs. about 130 µs) and somewhat faster for task B (100
    say that one input is better for activity recognition; no statistical test was run.
 3. **Small classes.** StandingUpFS (153 windows) and SittingDown (200) have few examples; their
    scores vary a lot between folds and pull down macro F1.
-4. **Fixed, pre-segmented windows.** UniMiB SHAR provides windows already centred on the activity
-   or the fall. A real system must segment a continuous stream, where falls are rare and false
+4. **Fixed, pre-segmented windows.** UniMiB SHAR provides windows already cut around the activity
+   or the fall (the impact is usually near the middle, but not at a fixed position). A real system must segment a continuous stream, where falls are rare and false
    alarms matter more.
 5. **One dataset, one phone position.** The results may not transfer to other devices, placements
    or populations. UniMiB subjects are mostly young adults, and real falls of elderly people differ.
@@ -212,12 +214,12 @@ prediction for task A (48 vs. about 130 µs) and somewhat faster for task B (100
 A Random Forest detects falls very reliably from a single 3-second pocket accelerometer window
 when it is given simple window features. It finds 99.0 % of falls of unseen people with few false
 alarms (macro F1 98.8 %), clearly better than the same forest on the raw readings (92.2 % fall
-recall). Features describe *how strong* and *how rhythmic* a movement is, independent of exactly
-when it happens in the window. That is what a fall detector needs.
+recall). A likely (untested) reason is that the features describe *how strong* and *how rhythmic* a movement
+is, largely independent of when it happens in the window.
 
 For the 9 daily activities, both inputs reach about 70 % macro F1 (79 % accuracy with features).
-They make different mistakes: features are better for rhythmic gaits and posture changes, raw
-readings for the temporal shape of stairs and jumps. Separating walking from stairs is the main
+They make different mistakes: features are clearly better for Walking, LyingDownFS and StandingUpFS,
+raw readings for GoingUpS, StandingUpFL and Jumping. Separating walking from stairs is the main
 open problem.
 
 The demo therefore uses the feature forest for both tasks, trained on subjects 1-24 and shown on

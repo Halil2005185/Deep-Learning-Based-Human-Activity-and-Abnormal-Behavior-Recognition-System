@@ -95,7 +95,7 @@ Decisions made along the way are marked **Decision**.
   is also much faster to train. Task B: 98.6 vs. 95.0, a clear difference. Trees: task A 100,
   task B 200.
 - `demo.exe <row>` runs the fall model first and prints FALL ALERT for a fall; otherwise the
-  activity model names the activity. Confidence = fraction of trees voting for the class. For a
+  activity model names the activity. Confidence = class probability averaged over the trees. For a
   row of subjects 1-24 it prints a warning that the window was in the training data.
   `demo.exe unseen` classifies 8 windows spread evenly over subjects 25-30.
 - Checked: `demo.exe unseen` got 7 of 8 right. 5 daily activities: StandingUpFS was predicted as

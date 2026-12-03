@@ -19,6 +19,13 @@ inline arma::vec signalFeatures(const arma::vec& s)
   double entropy = -arma::accu(p % arma::log2(p + 1e-12)) / log2(double(p.n_elem));
   return {mean, arma::stddev(s), s.min(), s.max(), arma::mean(arma::square(s)), domFreq, entropy};
 }
+// 1. Mean – The average value.
+// 2. Standard Deviation – How much the values change.
+// 3. Minimum – The smallest value.
+// 4. Maximum – The largest value.
+// 5. Energy – The average squared value, which represents signal intensity.
+// 6. Dominant Frequency – The strongest frequency in the signal.
+// 7. Spectral Entropy – How the signal's power is distributed across frequencies.
 
 // 453 x N raw windows -> 28 x N features.
 inline arma::mat extractFeatures(const arma::mat& raw)

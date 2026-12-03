@@ -35,8 +35,8 @@ inline Dataset loadDataset()
 // Task A: only original classes 1-9, label = class - 1. Task B: all classes, label 1 = fall.
 inline Dataset makeTaskDataset(const Dataset& cleaned, const string& task)
 {
-  arma::uvec keep = task == "A" ? arma::find(cleaned.originalClass <= 9)
-                                 : arma::find(cleaned.originalClass >= 1);
+  arma::uvec keep = arma::find(cleaned.originalClass >= 1);              // task B: all classes
+  if (task == "A") keep = arma::find(cleaned.originalClass <= 9);        // task A: daily activities only
   arma::rowvec c = cleaned.originalClass.cols(keep);
 
   Dataset d;
