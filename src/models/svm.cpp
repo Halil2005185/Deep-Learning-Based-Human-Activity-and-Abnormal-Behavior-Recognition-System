@@ -16,6 +16,8 @@ using namespace std;
 
 const vector<double> LAMBDA_CHOICES = {1e-4, 1e-3, 1e-2, 1e-1, 1.0};
 
+// SVM is a machine learning algorithm that finds the best boundary to separate different classes; it uses this boundary to classify new data.
+
 // Standardizes with the training windows' mean and std, trains a Linear SVM on the columns
 // `train` of X and predicts the columns `test`. Measures both times.
 arma::Row<size_t> fitPredict(const arma::mat& X, const arma::Row<size_t>& y, const arma::uvec& train,
