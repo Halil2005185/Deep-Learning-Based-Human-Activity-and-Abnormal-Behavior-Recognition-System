@@ -259,6 +259,7 @@ predicted:          fall  (confidence 99.0 %)
 
 | Command | What it does |
 |---|---|
+| `.\bin\tests.exe` | Checks the person split, the features and the data cleaning |
 | `.\scripts\run_all.ps1` | Runs the whole evaluation, timing, comparison and demo export (about 30 minutes) |
 | `.\bin\rf.exe` | Evaluates Random Forest on both tasks (about 20 minutes) |
 | `.\bin\svm.exe` | Evaluates the Linear SVM on both tasks (under a minute) |

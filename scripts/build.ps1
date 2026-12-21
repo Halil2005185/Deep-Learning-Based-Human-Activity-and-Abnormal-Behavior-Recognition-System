@@ -10,6 +10,7 @@ $programs = [ordered]@{
     svm     = "src/models/svm.cpp"
     compare = "src/tools/compare.cpp"
     demo    = "src/tools/demo.cpp"
+    tests   = "tests/tests.cpp"
 }
 $names = if ($args.Count) { $args } else { $programs.Keys }
 foreach ($name in $names) {
